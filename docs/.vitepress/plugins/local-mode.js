@@ -20,7 +20,11 @@ const PDF_PREFIX = `${MOUNT}/pdf/`;
 // slide-pdf.js をプロキシする。いずれにせよビューアを localhost 側に
 // 置くのが要点で、https のビューアから http://localhost の PDF は
 // ブラウザに素通しでブロックされる (CORS ヘッダでは解決しない)。
+// Vite+ 移行後の slide-pdf.js はルートの index.html が src/main.ts を参照する
+// 開発用ソースなので、そのまま静的配信しても動かない。ビルド済みの dist/
+// (相対パスで自己完結、cmaps 同梱) を配信する。
 const VIEWER_CHECKOUT = "../slide-pdf.js";
+const VIEWER_DIST = "dist";
 
 const MIME_TYPES = {
   ".bcmap": "application/octet-stream",
@@ -438,13 +442,32 @@ export function localModePlugin() {
 
   let viewerSourcePromise = null;
 
-  // ビューアの供給元を一度だけ決める: 隣の checkout があればそれ、無ければ本番のプロキシ。
+  // ビューアの供給元を一度だけ決める: 隣の checkout のビルド済み dist/ が
+  // あればそれ、無ければ本番のプロキシ。
   function resolveViewerSource() {
     if (!viewerSourcePromise) {
       viewerSourcePromise = (async () => {
+        const distDir = resolve(viewerDir, VIEWER_DIST);
         try {
-          const indexStat = await stat(resolve(viewerDir, "index.html"));
+          const indexStat = await stat(resolve(distDir, "index.html"));
           if (indexStat.isFile()) {
+            return { kind: "checkout", dir: distDir };
+          }
+        } catch {
+          // dist が無い。checkout 自体はあるか見て、あればビルドを促す
+        }
+        try {
+          const rootIndex = await readFile(resolve(viewerDir, "index.html"), "utf8");
+          if (rootIndex.includes("src/main.ts")) {
+            // Vite+ 移行後の未ビルドの checkout。ルートの index.html は
+            // 開発用ソースで静的配信しても動かないので、ビルドを促して
+            // プロキシに倒す。
+            console.warn(
+              `[local-mode] ${viewerDir} は未ビルドです。` +
+                "`pnpm build` で dist/ を作ると手元のビューアが使われます。それまでは本番をプロキシします。"
+            );
+          } else {
+            // Vite+ 移行前のレイアウト (ルートに app.js などのビルド成果物)。
             return { kind: "checkout", dir: viewerDir };
           }
         } catch {
