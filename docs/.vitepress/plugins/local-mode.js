@@ -260,75 +260,242 @@ async function inspectPdfCached(pdfPath, fileStat) {
   return result;
 }
 
+// 標準のスライド詳細ページ (docs/public/css/slide.css) と同じ配色・部品を
+// 踏襲する。あちらは VitePress が html.dark を付け外しするが、このページは
+// プレーン HTML なので OS のダークモード設定 (prefers-color-scheme) に従う。
 const PAGE_STYLE = `
-  :root { color-scheme: dark; }
+  :root {
+    color-scheme: light;
+    --page-bg: radial-gradient(circle at 20% 20%, #f9fbff, #f2f4fa);
+    --page-text: #172031;
+    --panel-bg: rgba(255, 255, 255, 0.92);
+    --panel-border: rgba(15, 23, 42, 0.08);
+    --panel-shadow: 0 25px 45px rgba(15, 23, 42, 0.08);
+    --card-bg: #fff;
+    --card-border: rgba(15, 23, 42, 0.08);
+    --card-shadow: 0 25px 45px rgba(15, 23, 42, 0.08);
+    --accent-blue: #2c49ff;
+    --muted-text: #5c6275;
+    --tag-bg: rgba(44, 73, 255, 0.08);
+    --tag-text: #2c3e50;
+    --link-color: #2c49ff;
+    --back-btn-bg: #172031;
+    --back-btn-color: #fff;
+    --pdf-frame-bg: #0f172a;
+    --pdf-page-bg: #fff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page-bg: radial-gradient(circle at 15% 15%, #101833, #01030f);
+      --page-text: #f8fafc;
+      --panel-bg: rgba(15, 23, 42, 0.92);
+      --panel-border: rgba(248, 250, 252, 0.12);
+      --panel-shadow: 0 25px 55px rgba(3, 7, 18, 0.75);
+      --card-bg: #0f172a;
+      --card-border: rgba(248, 250, 252, 0.12);
+      --card-shadow: 0 25px 55px rgba(3, 7, 18, 0.75);
+      --muted-text: #cbd5f5;
+      --tag-bg: rgba(148, 163, 184, 0.18);
+      --tag-text: #e2e8f0;
+      --link-color: #90a4ff;
+      --back-btn-bg: #f1f5ff;
+      --back-btn-color: #0f172a;
+      --pdf-frame-bg: #020617;
+      --pdf-page-bg: #0b1120;
+    }
+  }
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    padding: 2rem 1.5rem 4rem;
-    background: #1b1b1f;
-    color: rgba(255, 255, 255, 0.87);
-    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    min-height: 100vh;
+    background: var(--page-bg);
+    color: var(--page-text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     line-height: 1.7;
   }
-  main { max-width: 1180px; margin: 0 auto; }
-  a { color: #a8b1ff; }
-  h1 { font-size: 1.5rem; margin: 0 0 0.25rem; }
-  .lede { margin: 0 0 2rem; color: rgba(235, 235, 245, 0.6); font-size: 0.9rem; }
+  body.overflow-hidden { overflow: hidden; }
+  main { max-width: 1280px; margin: 0 auto; padding: 40px 24px 56px; }
+  a { color: var(--link-color); }
+  h1 { font-size: 1.8rem; margin: 0 0 0.5rem; }
+  .hidden { display: none !important; }
+  .lede { margin: 0 0 2rem; color: var(--muted-text); font-size: 0.9rem; }
   .badge {
-    display: inline-block; margin-left: 0.6rem; padding: 0.1rem 0.5rem;
-    border: 1px solid #4b5563; border-radius: 999px;
-    font-size: 0.7rem; letter-spacing: 0.08em; vertical-align: 0.2em;
-    color: rgba(235, 235, 245, 0.6);
+    display: inline-block; margin-left: 0.6rem; padding: 4px 14px;
+    border-radius: 999px; background: var(--tag-bg); color: var(--tag-text);
+    font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; vertical-align: 0.35em;
   }
-  .deck-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+  code { background: var(--tag-bg); color: var(--tag-text); padding: 0.1rem 0.4rem; border-radius: 4px; font-size: 0.85em; }
+
+  #pdf-container {
+    margin: 0 auto 32px;
+    background: var(--pdf-frame-bg);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: var(--card-shadow);
+  }
+  #pdf-container iframe {
+    display: block; width: 100%; height: 100%;
+    border: none; background: var(--pdf-page-bg);
+  }
+
+  .pdf-controls { position: fixed; top: 20px; right: 32px; z-index: 1000; display: flex; gap: 10px; }
+  .fullscreen-btn, .fullscreen-info-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    border: none; color: #fff; font-size: 16px; cursor: pointer;
+    background: var(--accent-blue);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .fullscreen-btn {
+    width: 46px; height: 46px; border-radius: 50%;
+    box-shadow: 0 10px 25px rgba(44, 73, 255, 0.35);
+  }
+  .fullscreen-btn:hover { transform: translateY(-2px); box-shadow: 0 16px 30px rgba(44, 73, 255, 0.45); }
+  .fullscreen-info-btn {
+    position: absolute; top: 24px; right: 24px;
+    width: 48px; height: 48px; border-radius: 14px;
+    box-shadow: 0 12px 25px rgba(44, 73, 255, 0.35);
+  }
+  .fullscreen-info-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .slide-info {
+    position: relative;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 20px;
+    padding: 32px;
+    box-shadow: var(--panel-shadow);
+    margin-bottom: 32px;
+  }
+  .slide-title { margin: 0 0 12px; font-size: 2.2rem; line-height: 1.3; word-break: break-all; }
+  .published-line { margin: 0; color: var(--muted-text); font-size: 0.95rem; }
+
+  .deck-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
   .deck-item a {
-    display: block; padding: 1rem 1.25rem;
-    background: #202127; border: 1px solid #2e2e32; border-radius: 10px;
+    display: block; padding: 20px 24px;
+    background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px;
+    box-shadow: var(--card-shadow);
     text-decoration: none; color: inherit;
+    transition: transform 0.15s ease, border-color 0.15s ease;
   }
-  .deck-item a:hover { border-color: #a8b1ff; }
+  .deck-item a:hover { transform: translateY(-2px); border-color: var(--accent-blue); }
   .deck-name { font-weight: 600; word-break: break-all; }
-  .deck-meta { color: rgba(235, 235, 245, 0.6); font-size: 0.82rem; }
+  .deck-meta { color: var(--muted-text); font-size: 0.82rem; }
   .empty {
-    padding: 2rem; border: 1px dashed #3a3a40; border-radius: 10px;
-    color: rgba(235, 235, 245, 0.6);
+    padding: 2rem; border: 1px dashed var(--panel-border); border-radius: 16px;
+    color: var(--muted-text); background: var(--panel-bg);
   }
-  code { background: #2a2a32; padding: 0.1rem 0.4rem; border-radius: 4px; font-size: 0.85em; }
-  .stage { display: flex; justify-content: center; margin-bottom: 1rem; }
-  .stage-frame { background: #000; border-radius: 8px; overflow: hidden; }
-  .stage-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
-  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.5rem; }
-  .actions a, .actions button {
-    padding: 0.4rem 0.9rem; border: 1px solid #3a3a40; border-radius: 6px;
-    text-decoration: none; font-size: 0.85rem;
-    font-family: inherit; line-height: inherit;
-    background: transparent; color: #a8b1ff; cursor: pointer;
+
+  .back-link { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 20px; border-radius: 12px; text-decoration: none;
+    background: var(--back-btn-bg); color: var(--back-btn-color);
+    font-weight: 600; font-size: 0.95rem;
   }
-  .actions a:hover, .actions button:hover:not(:disabled) { border-color: #a8b1ff; }
-  .actions button:disabled { color: rgba(235, 235, 245, 0.4); cursor: not-allowed; }
+
+  .not-found {
+    border-radius: 24px; border: 1px solid var(--panel-border);
+    padding: 48px; text-align: center;
+    background: var(--panel-bg); box-shadow: var(--panel-shadow);
+  }
+  .not-found .back-link { justify-content: center; }
+
+  @media (max-width: 768px) {
+    main { padding: 24px 16px 40px; }
+    .slide-info { padding: 16px; }
+    .slide-title { font-size: 1.6rem; }
+    /* 標準ページと同じく、カード右上のボタンはスライド下の余白 (60px) 内へ */
+    #pdf-container { margin-top: 12px; margin-bottom: 60px; border-radius: 12px; }
+    .fullscreen-info-btn { top: -53px; right: 12px; width: 46px; height: 46px; border-radius: 50%; }
+    .pdf-controls { right: 16px; }
+  }
 `;
 
-// 全画面はビューアの iframe 自体を対象にする。iframe が画面いっぱいになると
-// 中の slide-pdf.js が resize を拾ってページを描き直すので、こちら側で
-// レイアウトを作り込む必要がない。フォーカスも iframe に移すので、そのまま
-// 矢印キーでページを送れる。
+// ボタンは標準の詳細ページに合わせて二つ: 右上固定の丸ボタンがページ内
+// 拡大 (toggleExpanded 相当)、カード右上の角丸ボタンが Fullscreen API での
+// 全画面。全画面はビューアの iframe 自体を対象にする。iframe が画面
+// いっぱいになると中の slide-pdf.js が resize を拾ってページを描き直すので、
+// こちら側でレイアウトを作り込む必要がない。フォーカスも iframe に移すので、
+// そのまま矢印キーでページを送れる。
 const PLAYER_SCRIPT = `
   (function () {
-    var frame = document.getElementById("js-viewer");
-    var button = document.getElementById("js-fullscreen");
-    var request = frame.requestFullscreen || frame.webkitRequestFullscreen;
+    var frame = document.getElementById("pdf-container");
+    var iframe = document.getElementById("js-viewer");
+    var expandButton = document.getElementById("js-expand");
+    var fullscreenButton = document.getElementById("js-fullscreen");
+    var info = document.querySelector(".slide-info");
+    var config = window.localSlideConfig || { width: 16, height: 9 };
+
+    // 標準ページの toggleExpanded と同じ計算: アスペクト比を保ったまま
+    // ビューポートに収まる最大サイズで中央に固定表示する。
+    function applyExpandedSize() {
+      var aspect = config.width / config.height;
+      var vw = window.innerWidth;
+      var vh = window.innerHeight;
+      var width;
+      var height;
+      if (vw / aspect <= vh) {
+        width = vw;
+        height = vw / aspect;
+      } else {
+        height = vh;
+        width = vh * aspect;
+      }
+      frame.style.width = width + "px";
+      frame.style.height = height + "px";
+    }
+
+    function setExpanded(on) {
+      frame.classList.toggle("expanded", on);
+      document.body.classList.toggle("overflow-hidden", on);
+      if (info) info.classList.toggle("hidden", on);
+      if (on) {
+        frame.style.position = "fixed";
+        frame.style.top = "50%";
+        frame.style.left = "50%";
+        frame.style.transform = "translate(-50%, -50%)";
+        frame.style.margin = "0";
+        frame.style.maxWidth = "100vw";
+        frame.style.maxHeight = "100vh";
+        frame.style.zIndex = "1000";
+        frame.style.borderRadius = "0";
+        applyExpandedSize();
+      } else {
+        // 通常時のサイズは <style> 側 (#pdf-container の width/aspect-ratio)
+        // に書いてあるので、インラインの上書きを剥がせば元に戻る。
+        ["position", "top", "left", "transform", "margin", "max-width", "max-height", "z-index", "border-radius", "width", "height"].forEach(
+          function (property) {
+            frame.style.removeProperty(property);
+          }
+        );
+      }
+      expandButton.innerHTML = on ? '<i class="fa-solid fa-compress"></i>' : '<i class="fa-solid fa-expand"></i>';
+      if (iframe) iframe.focus();
+    }
+
+    expandButton.addEventListener("click", function () {
+      setExpanded(!frame.classList.contains("expanded"));
+    });
+    window.addEventListener("resize", function () {
+      if (frame.classList.contains("expanded")) applyExpandedSize();
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && frame.classList.contains("expanded")) setExpanded(false);
+    });
+
+    var request = iframe.requestFullscreen || iframe.webkitRequestFullscreen;
     if (!request) {
-      button.disabled = true;
-      button.title = "このブラウザは全画面表示に対応していません";
+      fullscreenButton.disabled = true;
+      fullscreenButton.title = "このブラウザは全画面表示に対応していません";
       return;
     }
-    button.addEventListener("click", function () {
+    fullscreenButton.addEventListener("click", function () {
       try {
         // 返り値の Promise には頼らない。全画面を与えない環境 (埋め込みの
         // ブラウザビューなど) では解決も棄却もせず宙吊りになる。実際に
         // 全画面になったかどうかは fullscreenchange だけを見る。
-        var result = request.call(frame);
+        var result = request.call(iframe);
         if (result && typeof result.catch === "function") {
           result.catch(function (error) {
             console.error("全画面表示に失敗しました", error);
@@ -340,9 +507,9 @@ const PLAYER_SCRIPT = `
     });
     function onFullscreenChange() {
       var current = document.fullscreenElement || document.webkitFullscreenElement;
-      if (current === frame) {
+      if (current === iframe) {
         // フォーカスを iframe に移しておくと、そのまま矢印キーでページを送れる。
-        frame.focus();
+        iframe.focus();
       }
     }
     document.addEventListener("fullscreenchange", onFullscreenChange);
@@ -350,7 +517,9 @@ const PLAYER_SCRIPT = `
   })();
 `;
 
-function renderPage({ title, body }) {
+function renderPage({ title, body, extraHead = "" }) {
+  // Font Awesome は標準ページ (docs/.vitepress/config.js) と同じ kit を読む。
+  // オフラインではアイコンが出ないだけで、title/aria-label で操作はできる。
   return `<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -358,7 +527,9 @@ function renderPage({ title, body }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>${escapeHtml(title)}</title>
+<script src="https://kit.fontawesome.com/ca9a253b70.js" crossorigin="anonymous"></script>
 <style>${PAGE_STYLE}</style>
+${extraHead}
 </head>
 <body>
 <main>
@@ -390,7 +561,7 @@ function renderIndexPage(decks, sources) {
 <p class="lede">手元の PDF を、公開前にそのまま再生します。探索先は ${sourceList}。
 リポジトリの中にあるものはコミット済みのものを除いた分だけ並びます。このページはビルド出力には含まれません。</p>
 ${list}
-<div class="actions" style="margin-top:2rem"><a href="/slides/">スライド一覧に戻る</a></div>`,
+<div class="back-link"><a href="/slides/" class="back-btn"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> スライド一覧に戻る</a></div>`,
   });
 }
 
@@ -398,8 +569,8 @@ function renderPlayerPage({ id, name, source, size, mtime, pages, pageSize }) {
   const pdfUrl = `${PDF_PREFIX}${id}.pdf`;
   const viewerUrl = `${VIEWER_PREFIX}?slide=${encodeURIComponent(pdfUrl)}`;
   // 画面が低いときにアスペクト比を崩さないよう、高さの上限を幅の上限に換算する
-  // (SlideDetailPage.vue と同じ考え方)。
-  const maxHeightVh = 78;
+  // (SlideDetailPage.vue の MAX_HEIGHT_VH と同じ値・同じ考え方)。
+  const maxHeightVh = 66.67;
   const heightBoundWidthVh = ((maxHeightVh * pageSize.width) / pageSize.height).toFixed(2);
   const facts = [
     pages ? `${pages} ページ` : null,
@@ -409,20 +580,29 @@ function renderPlayerPage({ id, name, source, size, mtime, pages, pageSize }) {
     escapeHtml(source),
   ].filter(Boolean);
 
+  // 通常時のステージサイズはインラインではなく <style> に置く。ページ内拡大の
+  // 解除時にインラインの上書きを剥がすだけで元のサイズに戻せるようにするため。
+  const stageStyle = `#pdf-container { width: min(100%, ${pageSize.width}px, ${heightBoundWidthVh}vh); aspect-ratio: ${pageSize.width} / ${pageSize.height}; }`;
+
   return renderPage({
     title: `${name} | ローカルモード`,
-    body: `<div class="stage">
-  <div class="stage-frame" style="width: min(100%, ${pageSize.width}px, ${heightBoundWidthVh}vh); aspect-ratio: ${pageSize.width} / ${pageSize.height};">
-    <iframe id="js-viewer" src="${escapeHtml(viewerUrl)}" title="${escapeHtml(name)}" scrolling="no" allowfullscreen></iframe>
+    extraHead: `<style>${stageStyle}</style>`,
+    body: `<div id="pdf-container" aria-label="Slide preview">
+  <iframe id="js-viewer" src="${escapeHtml(viewerUrl)}" title="${escapeHtml(name)}" scrolling="no" allowfullscreen></iframe>
+</div>
+<div class="pdf-controls">
+  <button type="button" id="js-expand" class="fullscreen-btn" title="拡大表示" aria-label="拡大表示"><i class="fa-solid fa-expand" aria-hidden="true"></i></button>
+</div>
+<article class="slide-info">
+  <button type="button" id="js-fullscreen" class="fullscreen-info-btn" title="全画面で再生" aria-label="全画面で再生"><i class="fa-solid fa-display" aria-hidden="true"></i></button>
+  <h1 class="slide-title">${escapeHtml(name)}<span class="badge">dev only</span></h1>
+  <p class="published-line">${facts.join(" / ")}</p>
+  <div class="back-link">
+    <a href="${MOUNT}/" class="back-btn"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> ローカルモードの一覧</a>
+    <a href="/slides/" class="back-btn">スライド一覧に戻る</a>
   </div>
-</div>
-<h1>${escapeHtml(name)}<span class="badge">dev only</span></h1>
-<p class="lede">${facts.join(" / ")}</p>
-<div class="actions">
-  <button type="button" id="js-fullscreen">全画面で再生</button>
-  <a href="${MOUNT}/">ローカルモードの一覧</a>
-  <a href="/slides/">スライド一覧に戻る</a>
-</div>
+</article>
+<script>window.localSlideConfig = { width: ${pageSize.width}, height: ${pageSize.height} };</script>
 <script>${PLAYER_SCRIPT}</script>`,
   });
 }
@@ -430,9 +610,11 @@ function renderPlayerPage({ id, name, source, size, mtime, pages, pageSize }) {
 function renderMissingPage() {
   return renderPage({
     title: "見つかりません | ローカルモード",
-    body: `<h1>見つかりません</h1>
+    body: `<div class="not-found">
+<h1>見つかりません</h1>
 <p class="lede">この PDF は探索先から消えたか、リポジトリにコミットされたようです。</p>
-<div class="actions"><a href="${MOUNT}/">ローカルモードの一覧</a></div>`,
+<div class="back-link"><a href="${MOUNT}/" class="back-btn"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> ローカルモードの一覧</a></div>
+</div>`,
   });
 }
 
