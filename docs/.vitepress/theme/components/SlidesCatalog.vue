@@ -7,6 +7,7 @@ import { slides, siteConfig } from "virtual:slides-data";
 const allSlides = ref([...slides]);
 
 const sortedSlides = computed(() => [...allSlides.value].sort((a, b) => new Date(b.date) - new Date(a.date)));
+const listedSlides = computed(() => sortedSlides.value.filter((slide) => !slide.unlisted));
 
 // Fuse.jsを動的インポート
 const Fuse = shallowRef(null);
@@ -18,6 +19,7 @@ const fuse = computed(() => {
       { name: "slug", weight: 0.3 },
       { name: "date", weight: 0.2 },
       { name: "combinedContent", weight: 0.1 },
+      { name: "content", weight: 0.1 },
     ],
     threshold: 0.3,
     ignoreLocation: true,
@@ -37,15 +39,19 @@ const query = ref(getInitialQuery());
 const filteredSlides = computed(() => {
   const term = query.value.trim();
   if (!term) {
-    return sortedSlides.value;
+    return listedSlides.value;
   }
   if (!fuse.value) {
-    return sortedSlides.value;
+    const needle = term.toLowerCase();
+    return sortedSlides.value.filter((slide) => {
+      const haystacks = [slide.title, slide.slug, slide.date, slide.combinedContent, slide.content];
+      return haystacks.some((value) => String(value ?? "").toLowerCase().includes(needle));
+    });
   }
   return fuse.value.search(term).map((result) => result.item);
 });
 
-const totalCount = sortedSlides.value.length;
+const totalCount = computed(() => listedSlides.value.length);
 const resultCount = computed(() => filteredSlides.value.length);
 const heroSubtitle = computed(() => siteConfig.site?.description ?? "Slide archive");
 
