@@ -1,4 +1,4 @@
-import yaml from "js-yaml";
+import { dump as dumpYaml } from "js-yaml";
 import { loadSlides } from "../../../lib/slides.js";
 import { loadSiteConfig } from "../../../lib/site-config.js";
 import { buildEventGroups } from "../../../lib/event-groups.js";
@@ -39,7 +39,7 @@ function buildMarkdown({ group, description, count, site }) {
     sidebar: false,
     head: buildHead({ group, description, count, site }),
   };
-  const frontmatterBlock = yaml.dump(frontmatter, { lineWidth: 1000 }).trim();
+  const frontmatterBlock = dumpYaml(frontmatter, { lineWidth: 1000 }).trim();
   return `---\n${frontmatterBlock}\n---\n\n<EventGroupPage groupId="${group.id}" />\n`;
 }
 

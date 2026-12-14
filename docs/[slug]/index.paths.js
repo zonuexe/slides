@@ -1,4 +1,4 @@
-import yaml from "js-yaml";
+import { dump as dumpYaml } from "js-yaml";
 import { generateSlidesData } from "../../lib/slides-data.js";
 import { loadSiteConfig } from "../../lib/site-config.js";
 import { buildEventNarratives } from "../../lib/events.js";
@@ -50,7 +50,7 @@ function buildMarkdown({ slide, description, site }) {
     sidebar: false,
     head: buildHead({ slide, description, site }),
   };
-  const frontmatterBlock = yaml.dump(frontmatter, { lineWidth: 1000 }).trim();
+  const frontmatterBlock = dumpYaml(frontmatter, { lineWidth: 1000 }).trim();
   return `---\n${frontmatterBlock}\n---\n\n<SlideDetailPage slug="${slide.slug}" />\n`;
 }
 
