@@ -22,6 +22,7 @@
 - `UV_CACHE_DIR=.uv-cache uv run --project script python script/empty_page_thumbs.py` (re)builds `pdf/<stem>/pN.png` for every page whose extracted `text` is empty. Pass a PDF path to limit to one deck.
 - Cross-block "泣き別れ" paragraphs left by the extractor's within-block merge are joined via the **`paragraph-merge` skill** (agent-judged, no LLM API call from code). `script/merge_paragraphs.py inventory` emits the candidate runs, the agent (or its subagents) decides which consecutive `para` fragments to merge, and `script/merge_paragraphs.py apply --decisions <file>` joins them deterministically; a per-page whitespace-stripped invariant refuses to write any page whose text would change. `... status` counts remaining runs. See `.claude/skills/paragraph-merge/SKILL.md`.
 - `make script-format` and `make script-lint` invoke Ruff through `uvx` to keep Python helpers consistent.
+- Keynote (`.keyx`) work uses the `creator-studio-doc-format` skill. Its `<PYTHON>` is `script/.venv/bin/python` (run `UV_CACHE_DIR=.uv-cache uv sync --project script` first if it is missing), and `<PKG>` is the `creator_studio_doc_format` directory under that venv's `site-packages`.
 - End-to-end PDF publishing steps are documented in `PDF_PUBLISH_SKILL.md`.
 
 ## Coding Style & Naming Conventions
