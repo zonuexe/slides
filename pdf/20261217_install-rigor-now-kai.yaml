@@ -29,37 +29,36 @@ text:
   p4: []
   p5: []
   p6: []
-  p7:
+  p7: []
+  p8:
   - kind: heading
     level: 1
     text: さて
-  p8:
+  p9:
   - kind: para
     text: Rubyには無限の可能性がある
-  p9:
+  p10:
   - kind: heading
     level: 1
     text: 無限の可能性とは？
-  p10:
+  p11:
   - kind: para
     text: 何が起こるかわからん
   - kind: para
     text: ＼(^o^)／
-  p11: []
   p12:
-  - kind: heading
-    level: 1
-    text: PHPには型を書きたい
-  p13:
   - kind: para
     text: 何が起こるかわからん
   - kind: para
     text: ↓
-  p14:
+  p13:
   - kind: para
     text: 何が起こるかわからん
   - kind: para
     text: ↓認識できる範囲に収める
+  p14:
+  - kind: para
+    text: 何が起こるかわからんでは困る
   p15:
   - kind: para
     text: 名前で振る舞いが想像できるのが良いメソッド
@@ -70,23 +69,31 @@ text:
   - kind: para
     text: アプリケーションが大きくなると厳しい
   p18: []
-  p19: []
-  p20:
-  - kind: para
-    text: 2020年にRBSが導入されてから型は普及したか？
-  p21:
-  - kind: para
-    text: RBS? RBI?よくわからん…
-  p22:
+  p19:
   - kind: heading
     level: 1
     text: PHPには型を書きたい
-  p23:
+  p20:
+  - kind: para
+    text: PHPは結構よく回っていると思う
+  p21:
   - kind: para
     text: Rubyでも書きたい人は書けばいいと思っていた
-  p24: []
-  p25: []
+  p22: []
+  p23: []
+  p24:
+  - kind: para
+    text: 2020年にRBSが導入されてから型は普及したか？
+  p25:
+  - kind: para
+    text: RBS? RBI?よくわからん…
   p26:
+  - kind: heading
+    level: 1
+    text: 型に期待しにくい状態
+  p27: []
+  p28: []
+  p29:
   - kind: para
     text: 型に関するみんなのお気持ち
   - kind: list
@@ -97,7 +104,7 @@ text:
     - →
     - (型推論) 型を書かなくても型推論で型が絞り込めるなら
     - →
-  p27:
+  p30:
   - kind: para
     text: 型に関するみんなのお気持ち
   - kind: list
@@ -108,74 +115,74 @@ text:
     - → 偽陽性に煩わされるくらいなら検査なんか、するだけ無駄では？
     - (型推論) 型を書かなくても型推論で型が絞り込めるなら
     - → 型推論の結果が十分に絞り込まれていないと、却って冗長になる
-  p28:
+  p31:
   - kind: para
     text: 導入が難しい…運用が難しい…概念が難しい…
-  p29: []
-  p30: []
-  p31: []
-  p32:
+  p32: []
+  p33: []
+  p34: []
+  p35:
   - kind: para
     text: 難しいことをオブラートに包む
-  p33:
+  p36:
   - kind: para
     text: チームメンバーは型とか書かなくていい
-  p34:
+  p37:
   - kind: para
     text: AIエージェントにSKILLで判断させる
-  p35:
+  p38:
   - kind: heading
     level: 1
     text: Rigorの思想
-  p36: []
-  p37: []
-  p38:
-  - kind: para
-    text: PHPStanで学んだ経験則
-  p39:
-  - kind: para
-    text: ユーザーは適切な設定を選べない
-  p40:
-  - kind: para
-    text: 無理してmaxレベルを目指そうとする
+  p39: []
+  p40: []
   p41:
   - kind: para
-    text: PHPStan自体も発展途上なのでコードを曲げることになりかねない
+    text: PHPStanで学んだ経験則
   p42:
   - kind: para
-    text: 偽陽性に対して過剰なコードを書かされる
-  p43: []
+    text: ユーザーは適切な設定を選べない
+  p43:
+  - kind: para
+    text: 無理してmaxレベルを目指そうとする
   p44:
   - kind: para
-    text: プロジェクトの段階によって無視していいエラーも存在する
-  p45: []
-  p46:
+    text: PHPStan自体も発展途上なのでコードを曲げることになりかねない
+  p45:
   - kind: para
-    text: 実行時にとりうる予測可能な状態
+    text: 偽陽性に対して過剰なコードを書かされる
+  p46: []
   p47:
   - kind: para
-    text: Rubyには構文上要求される型宣言はないのだからどう書いてもいいはず
-  p48:
-  - kind: para
-    text: RailsのCoCも人間が期待する型
+    text: プロジェクトの段階によって無視していいエラーも存在する
+  p48: []
   p49:
   - kind: para
-    text: 「名前で振る舞いが期待できる」もある意味で型
+    text: 実行時にとりうる予測可能な状態
   p50:
   - kind: para
-    text: 型チェッカーが人間の期待に応えられないのが悪い
-  p51: []
+    text: Rubyには構文上要求される型宣言はないのだからどう書いてもいいはず
+  p51:
+  - kind: para
+    text: RailsのCoCも人間が期待する型
   p52:
   - kind: para
-    text: 理屈上は任意の項に型をつけられる
-  p53: []
-  p54:
+    text: 「名前で振る舞いが期待できる」もある意味で型みたいなもん
+  p53:
   - kind: para
-    text: プラグインの書き方は覚えなくていい
+    text: 型チェッカーが人間の期待に応えられないのが悪い
+  p54: []
   p55:
   - kind: para
+    text: 理屈上は任意の項に型をつけられる
+  p56: []
+  p57:
+  - kind: para
+    text: プラグインの書き方は覚えなくていい
+  p58:
+  - kind: para
     text: Rubyに型を書きたくないのにDocに型を書かされる
-  p56:
+  p59:
   - kind: heading
     level: 1
     text: ZARD
@@ -190,63 +197,66 @@ text:
     text: USAMI Kenta
   - kind: para
     text: '2026-10-08 Proposals on Rails 2026イタンジ株式会社 #roppongirb'
-  p57: []
-  p58: []
-  p59:
-  - kind: para
-    text: プログラムがとりうる作用は戻り値だけではない
-  p60:
-  - kind: heading
-    level: 1
-    text: effect checker
+  p60: []
   p61: []
   p62:
   - kind: para
-    text: 実際に使っている人のフィードバックが欲しい！
+    text: プログラムがとりうる作用は戻り値だけではない
   p63:
-  - kind: para
-    text: もっというとマジレスが欲しい！
+  - kind: heading
+    level: 1
+    text: effect checker
   p64: []
   p65:
   - kind: para
-    text: 作り始めたばかりなので乞うご期待
-  p66: []
+    text: 実際に使っている人のフィードバックが欲しい！
+  p66:
+  - kind: para
+    text: もっというとマジレスが欲しい！
   p67: []
+  p68:
+  - kind: para
+    text: 作り始めたばかりなので乞うご期待
+  p69: []
+  p70: []
 size:
   max_width: 1920
   max_height: 1080
 links:
   p4:
-  - url: https://zonuexe.github.io/slides/20261003_how-far-php-types-can-go/
-    title: PHPの「型」はどこまで戦えるか | tadsan's slide deck
+  - url: https://pixiv.connpass.com/event/404001/
+    title: pixiv.connpass.com
   p5:
   - url: https://www.phper.ninja/entry/2026/12/14/003652
-    title: www.phper.ninja
-  p11:
+    title: PHPStan 2.4は何が変わったのか - 超PHPerになろう
+  p7:
   - url: https://zonuexe.github.io/slides/20261003_how-far-php-types-can-go/
     title: PHPの「型」はどこまで戦えるか | tadsan's slide deck
-  p24:
+  p18:
+  - url: https://zonuexe.github.io/slides/20261003_how-far-php-types-can-go/
+    title: PHPの「型」はどこまで戦えるか | tadsan's slide deck
+  p27:
   - url: https://speakerdeck.com/sanfrecce_osaka/sekigahara01
     title: '拙者、『型は欲しいが型は書きたくない』者たちとの和睦を結び、るびぃにおける型の領地安堵を実現せんと欲す者也 #sekigahara01/sekigahara01
       by Masatoshi Moritsuka - Speaker Deck'
-  p30:
+  p33:
   - url: https://tadsan.fanbox.cc/posts/11959067
     title: ちょっとすごいRubyの型チェッカーを作ってます｜にゃんだーすわん｜pixivFANBOX
-  p31:
+  p34:
   - url: https://zonuexe.github.io/slides/20260905_why-new-type-checker/
     title: なぜ新しい型チェッカーを書きはじめたのか | tadsan's slide deck
-  p57:
+  p60:
   - url: https://github.com/rigortype/zard
     title: GitHub - rigortype/zard · GitHub
-  p58:
+  p61:
   - url: https://qiita.com/tadsan/items/9376197723f7b1b1696f
     title: 'ZARD(1) 型と直交するドキュメント記法 #Ruby - Qiita'
-  p61:
+  p64:
   - url: https://github.com/rigortype/rigor/releases/tag/v0.5.0
     title: Release [0.5.0] - 2026-12-10 · rigortype/rigor · GitHub
-  p64:
+  p67:
   - url: https://www.ruby.or.jp/ja/news/20261102
     title: 2026年度Rubyアソシエーション開発助成金 公募結果発表
-  p67:
+  p70:
   - url: https://qiita.com/advent-calendar/2026/rigor
     title: Rigor - Qiita Advent Calendar 2026 - Qiita
